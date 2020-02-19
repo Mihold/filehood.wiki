@@ -10,10 +10,14 @@ Filehood protocol is based on TFTP protocol.
 Receiver: UDP 1069
 
 1. Discover peers.
-1. Send the file to the selected peer.
+2. Send the file to the selected peer.
 
 
 ### Discovering peers
+
+**Sender** is a filehood host that sends a file to another host. In terms of SFTP, it is a client. **Receiver** is a filehood host that receives the file sended by the sender, and it is a SFTP server.
+
+To send a file, the network should have at least one reciver on it in the descovery mode. In this mode, the SFTP server has only one file "filehood.info" in the root directory. A sender reads all the files that it can find on the network by broadcasting info request as it is shown on the diagram bellow.
 
 ```
 Sender                      Receiver
@@ -23,6 +27,30 @@ Sender                      Receiver
      Receive all info files
    <----------------------------
 ```
+
+The info request packet is a SFTP RRQ packet, and it has next format that is decribed in RFC 1350
+
+```
+            2 bytes     string    1 byte     string   1 byte
+            ------------------------------------------------
+           | Opcode |  Filename  |   0  |    Mode    |   0  |
+            ------------------------------------------------
+```
+
+|  Field |Bytes|       Description       |
+|:-------|----:|-------------------------|
+|OpCode  |   2 | =1 for RRQ              |
+|FileName|  14 | String "filehood.info\0"|
+|Mode    |   6 | Srting "octet\0"        |
+
+In this case the info request packet has linght 22 bytes and looks like this
+
+```
+ ---------------------------------------
+|0x00|0x01|filehood.info|0x00|octet|0x00|
+ ---------------------------------------
+```
+
 
 ### Sending the file
 
