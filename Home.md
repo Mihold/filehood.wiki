@@ -15,9 +15,9 @@ Receiver: UDP 1069
 
 ### Discovering peers
 
-**Sender** is a filehood host that sends a file to another host. In terms of SFTP, it is a client. **Receiver** is a filehood host that receives the file sended by the sender, and it is a SFTP server.
+**Sender** is a filehood host that sends a file to another host. In terms of SFTP, it is a client. **Receiver** is a filehood host that receives the file sent by the sender, and it is a SFTP server.
 
-To send a file, the network should have at least one reciver on it in the descovery mode. In this mode, the SFTP server has only one file "filehood.info" in the root directory. A sender reads all the files that it can find on the network by broadcasting info request as it is shown on the diagram bellow.
+To send a file, the network should have at least one receiver on it in the discovery mode. In this mode, the SFTP server has only one file "filehood.info" in the root directory. A sender reads all the files that it can find on the network by broadcasting info request as it is shown on the diagram bellow.
 
 ```
 Sender                      Receiver
@@ -28,7 +28,7 @@ Sender                      Receiver
    <----------------------------
 ```
 
-The info request packet is a SFTP RRQ packet, and it has next format that is decribed in RFC 1350
+The info request packet is a SFTP RRQ packet, and it has next format that is described in RFC 1350
 
 ```
             2 bytes     string    1 byte     string   1 byte
@@ -37,13 +37,15 @@ The info request packet is a SFTP RRQ packet, and it has next format that is dec
             ------------------------------------------------
 ```
 
+The info request packet has fixed values that you can find in the table bellow. It has to be RRQ SFTP packet which is requesting to download the filehood.info file in octet mode. Any other requests should be ignored by the receiver without returning any error codes.
+
 |  Field |Bytes|       Description       |
 |:-------|----:|-------------------------|
 |OpCode  |   2 | =1 for RRQ              |
 |FileName|  14 | String "filehood.info\0"|
-|Mode    |   6 | Srting "octet\0"        |
+|Mode    |   6 | String "octet\0"        |
 
-In this case the info request packet has linght 22 bytes and looks like this
+In this case the info request packet length  22 bytes and looks like this
 
 ```
  ---------------------------------------
